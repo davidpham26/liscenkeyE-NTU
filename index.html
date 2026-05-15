@@ -300,26 +300,34 @@
       const headers = { ...(options.headers || {}) };
       let body = options.body;
       let action = '';
-      if (method === 'GET') {
-        const join = url.includes('?') ? '&' : '?';
-        url += `${join}admin_token=${encodeURIComponent(token)}&_t=${Date.now()}`;
-      } else {
-        const join = url.includes('?') ? '&' : '?';
-        url += `${join}_t=${Date.now()}`;
-        let payload = {};
+      let payload = {};
+      if (body) {
         try {
-          payload = body ? JSON.parse(body) : {};
+          payload = JSON.parse(body);
         } catch {
           payload = {};
         }
-        action = String(payload.action || '');
+      }
+      action = String(payload.action || '');
+      if (path.startsWith('/admin/')) {
         payload.admin_token = token;
-        body = JSON.stringify(payload);
-        headers['Content-Type'] = 'text/plain';
+        payload._t = Date.now();
+        const params = new URLSearchParams();
+        Object.entries(payload).forEach(([key, value]) => {
+          if (value !== undefined && value !== null && value !== '') {
+            params.set(key, String(value));
+          }
+        });
+        const join = url.includes('?') ? '&' : '?';
+        url += join + params.toString();
+        body = undefined;
+      } else if (method === 'GET') {
+        const join = url.includes('?') ? '&' : '?';
+        url += `${join}admin_token=${encodeURIComponent(token)}&_t=${Date.now()}`;
       }
       let res;
       try {
-        res = await fetch(url, { ...options, method, headers, body, mode: 'cors' });
+        res = await fetch(url, { ...options, method: path.startsWith('/admin/') ? 'GET' : method, headers, body, mode: 'cors' });
       } catch (err) {
         const canFallbackToGet =
           method !== 'GET' &&
@@ -366,6 +374,7 @@
         const data = await api('/admin/keys', {
           method: 'POST',
           body: JSON.stringify({
+            action: 'create',
             days: Number($('days').value || 30),
             max_devices: Number($('maxDevices').value || 1),
             note: $('note').value.trim(),
@@ -473,6 +482,7 @@
         const data = await api('/admin/maintenance', {
           method: 'POST',
           body: JSON.stringify({
+            action: 'set',
             enabled,
             message: 'Tool đang bảo trì vui lòng liên hệ 0886551556',
           }),
