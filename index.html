@@ -279,11 +279,9 @@
           method: 'POST',
           headers: {
             'Content-Type': 'text/plain',
-            'Accept': 'application/json',
           },
           body: JSON.stringify({ action: 'list', admin_token: token }),
           mode: 'cors',
-          cache: 'no-store',
         });
         const text = await res.text();
         $('settingsStatus').textContent = `Debug list qua /admin/keys: HTTP ${res.status} - ${text.slice(0, 220)}`;
@@ -304,8 +302,10 @@
       let action = '';
       if (method === 'GET') {
         const join = url.includes('?') ? '&' : '?';
-        url += `${join}admin_token=${encodeURIComponent(token)}`;
+        url += `${join}admin_token=${encodeURIComponent(token)}&_t=${Date.now()}`;
       } else {
+        const join = url.includes('?') ? '&' : '?';
+        url += `${join}_t=${Date.now()}`;
         let payload = {};
         try {
           payload = body ? JSON.parse(body) : {};
@@ -317,10 +317,9 @@
         body = JSON.stringify(payload);
         headers['Content-Type'] = 'text/plain';
       }
-      headers['Accept'] = 'application/json';
       let res;
       try {
-        res = await fetch(url, { ...options, method, headers, body, mode: 'cors', cache: 'no-store' });
+        res = await fetch(url, { ...options, method, headers, body, mode: 'cors' });
       } catch (err) {
         const canFallbackToGet =
           method !== 'GET' &&
