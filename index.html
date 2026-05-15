@@ -1,0 +1,601 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>E-NTU License Admin</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Segoe UI, Arial, sans-serif;
+      color: #162033;
+      background:
+        radial-gradient(circle at 12% 12%, rgba(37, 99, 235, .12), transparent 28%),
+        radial-gradient(circle at 88% 0%, rgba(20, 184, 166, .16), transparent 26%),
+        #f5f7fb;
+    }
+    header {
+      padding: 30px 32px;
+      color: #fff;
+      background: linear-gradient(135deg, #12203a, #0f766e);
+      box-shadow: 0 18px 50px rgba(15, 23, 42, .16);
+    }
+    h1 { margin: 0; font-size: 30px; letter-spacing: .2px; }
+    header p { margin: 8px 0 0; color: #d7edf3; }
+    main { max-width: 1220px; margin: 0 auto; padding: 26px; }
+    .grid { display: grid; grid-template-columns: 390px 1fr; gap: 20px; align-items: start; }
+    .panel {
+      background: rgba(255, 255, 255, .94);
+      border: 1px solid #dbe4f0;
+      border-radius: 16px;
+      box-shadow: 0 20px 55px rgba(15, 23, 42, .09);
+      padding: 20px;
+      backdrop-filter: blur(10px);
+    }
+    .panel h2 { margin: 0 0 14px; font-size: 18px; color: #0f172a; }
+    .muted { color: #64748b; font-size: 12px; }
+    label { display: block; margin: 12px 0 6px; color: #475569; font-size: 13px; font-weight: 800; }
+    input, textarea {
+      width: 100%;
+      border: 1px solid #c7d2e3;
+      border-radius: 10px;
+      padding: 11px 12px;
+      font: 14px Consolas, monospace;
+      outline: none;
+      background: #fbfdff;
+      color: #0f172a;
+    }
+    input:focus, textarea:focus { border-color: #0ea5e9; box-shadow: 0 0 0 4px rgba(14,165,233,.14); }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 11px 15px;
+      font-weight: 800;
+      cursor: pointer;
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      color: #fff;
+      box-shadow: 0 10px 24px rgba(37, 99, 235, .2);
+    }
+    button.secondary { background: #111827; box-shadow: 0 10px 24px rgba(17, 24, 39, .16); }
+    button.danger { background: linear-gradient(135deg, #ef4444, #b91c1c); box-shadow: 0 10px 24px rgba(220, 38, 38, .18); }
+    button.mini {
+      padding: 7px 9px;
+      border-radius: 8px;
+      font-size: 12px;
+      box-shadow: none;
+    }
+    button:disabled { opacity: .55; cursor: wait; }
+    .actions { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+    .row-actions { display: flex; gap: 6px; flex-wrap: wrap; min-width: 190px; }
+    .result {
+      margin-top: 14px;
+      padding: 13px;
+      border-radius: 12px;
+      border: 1px solid #dbe4f0;
+      background: #f8fafc;
+      white-space: pre-wrap;
+      font: 13px Consolas, monospace;
+      min-height: 48px;
+      color: #263247;
+    }
+    .table-wrap { overflow: auto; border: 1px solid #e2e8f0; border-radius: 14px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; background: #fff; }
+    th, td { padding: 12px; border-bottom: 1px solid #edf2f7; text-align: left; vertical-align: middle; }
+    th { color: #526174; background: #f8fafc; position: sticky; top: 0; font-size: 12px; text-transform: uppercase; letter-spacing: .4px; }
+    tbody tr:hover { background: #f8fbff; }
+    tbody tr:last-child td { border-bottom: 0; }
+    code {
+      display: inline-block;
+      padding: 5px 8px;
+      border-radius: 8px;
+      background: #eef6ff;
+      color: #075985;
+      font-weight: 800;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 900;
+    }
+    .badge.ok { color: #166534; background: #dcfce7; }
+    .badge.bad { color: #991b1b; background: #fee2e2; }
+    .badge.idle { color: #334155; background: #e2e8f0; }
+    .bad { color: #dc2626; font-weight: 800; }
+    .device {
+      display: grid;
+      gap: 4px;
+      min-width: 115px;
+    }
+    .device strong { color: #0f172a; }
+    .meter {
+      height: 7px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #e2e8f0;
+    }
+    .meter span {
+      display: block;
+      height: 100%;
+      width: var(--used, 0%);
+      background: linear-gradient(90deg, #14b8a6, #2563eb);
+    }
+    .key-output {
+      border-color: #bfdbfe;
+      background: #eff6ff;
+    }
+    .key-output .key-full {
+      display: block;
+      margin: 6px 0;
+      color: #1d4ed8;
+      font-size: 15px;
+      font-weight: 900;
+      word-break: break-all;
+    }
+    .key-cell {
+      max-width: 260px;
+      white-space: normal;
+      word-break: break-all;
+    }
+    .maintenance {
+      border-color: #fed7aa;
+      background: #fff7ed;
+    }
+    .maintenance.on {
+      border-color: #fecaca;
+      background: #fef2f2;
+    }
+    .maintenance strong {
+      display: block;
+      margin-bottom: 4px;
+      color: #9a3412;
+    }
+    @media (max-width: 880px) { .grid { grid-template-columns: 1fr; } main { padding: 14px; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>E-NTU License Admin</h1>
+    <p>Tạo key, xem danh sách key và revoke key qua API Cloudflare Worker.</p>
+  </header>
+  <main class="grid">
+    <section class="panel">
+      <h2>Cấu hình</h2>
+      <label>Worker API URL</label>
+      <input id="apiUrl" placeholder="https://your-worker.your-subdomain.workers.dev">
+      <label>Admin token</label>
+      <input id="adminToken" type="password" placeholder="ADMIN_TOKEN trên Cloudflare Worker">
+      <div class="actions">
+        <button class="secondary" onclick="saveSettings()">Lưu cấu hình</button>
+        <button class="secondary" onclick="testWorker()">Test Worker</button>
+        <button class="secondary" onclick="debugKeys()">Debug keys</button>
+        <button class="secondary" onclick="loadKeys()">Tải danh sách</button>
+      </div>
+      <div id="settingsStatus" class="result"></div>
+
+      <h2 style="margin-top:22px">Bảo trì server</h2>
+      <p class="muted">Khi bật, mọi tool đang active sẽ bị chặn ở lần verify tiếp theo.</p>
+      <div id="maintenanceStatus" class="result maintenance">Chưa tải trạng thái.</div>
+      <div class="actions">
+        <button class="danger" onclick="setMaintenance(true)">Bật bảo trì</button>
+        <button onclick="setMaintenance(false)">Mở lại server</button>
+      </div>
+
+      <h2 style="margin-top:22px">Tạo key</h2>
+      <div class="row">
+        <div>
+          <label>Số ngày</label>
+          <input id="days" type="number" min="0" value="30">
+        </div>
+        <div>
+          <label>Số máy</label>
+          <input id="maxDevices" type="number" min="1" value="1">
+        </div>
+      </div>
+      <label>Ghi chú</label>
+      <textarea id="note" rows="3" placeholder="Tên khách / gói / ngày bán"></textarea>
+      <div class="actions">
+        <button onclick="createKey()">Tạo key</button>
+      </div>
+      <div id="createResult" class="result"></div>
+
+      <h2 style="margin-top:22px">Revoke key</h2>
+      <label>Nhập full key</label>
+      <input id="revokeKey" placeholder="ENTU-....">
+      <div class="actions">
+        <button class="danger" onclick="revokeKey()">Revoke</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Danh sách key</h2>
+      <p class="muted">Cột máy hiển thị số thiết bị đã kích hoạt trên giới hạn được cấp.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Key</th>
+              <th>Ghi chú</th>
+              <th>Trạng thái</th>
+              <th>Máy</th>
+              <th>Hết hạn</th>
+              <th>Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="keyRows">
+            <tr><td colspan="6">Chưa tải dữ liệu.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    window.addEventListener('load', () => {
+      $('apiUrl').value = localStorage.getItem('license_api_url') || 'https://throbbing-mouse-14dc.phonghaha20065432.workers.dev';
+      $('adminToken').value = localStorage.getItem('license_admin_token') || '';
+      if ($('adminToken').value.trim()) {
+        loadMaintenance().catch(() => {});
+      }
+    });
+
+    function saveSettings() {
+      localStorage.setItem('license_api_url', $('apiUrl').value.trim());
+      localStorage.setItem('license_admin_token', $('adminToken').value.trim());
+      $('settingsStatus').textContent = 'Đã lưu cấu hình trong trình duyệt.';
+      loadMaintenance().catch((err) => {
+        $('maintenanceStatus').textContent = maintenanceErrorText(err);
+      });
+    }
+
+    async function testWorker() {
+      try {
+        const base = normalizeApiUrl($('apiUrl').value);
+        if (!base) throw new Error('Thiếu Worker API URL');
+        const res = await fetch(base + '/health');
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        $('settingsStatus').textContent = `Worker OK: ${data.service || 'license server'} ${data.version ? '(' + data.version + ')' : '(bản cũ chưa có version)'}`;
+      } catch (err) {
+        $('settingsStatus').textContent = `Worker lỗi: ${err.message || err}`;
+      }
+    }
+
+    async function debugKeys() {
+      try {
+        const base = normalizeApiUrl($('apiUrl').value);
+        const token = $('adminToken').value.trim();
+        if (!base) throw new Error('Thiếu Worker API URL');
+        if (!token) throw new Error('Thiếu admin token');
+        const res = await fetch(base + '/admin/keys', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'text/plain',
+            'Accept': 'application/json',
+          },
+          body: JSON.stringify({ action: 'list', admin_token: token }),
+          mode: 'cors',
+          cache: 'no-store',
+        });
+        const text = await res.text();
+        $('settingsStatus').textContent = `Debug list qua /admin/keys: HTTP ${res.status} - ${text.slice(0, 220)}`;
+      } catch (err) {
+        $('settingsStatus').textContent = `Debug list qua /admin/keys lỗi: ${err.message || err}`;
+      }
+    }
+
+    async function api(path, options = {}) {
+      const base = normalizeApiUrl($('apiUrl').value);
+      const token = $('adminToken').value.trim();
+      if (!base) throw new Error('Thiếu Worker API URL');
+      if (!token) throw new Error('Thiếu admin token');
+      const method = (options.method || 'GET').toUpperCase();
+      let url = base + path;
+      const headers = { ...(options.headers || {}) };
+      let body = options.body;
+      let action = '';
+      if (method === 'GET') {
+        const join = url.includes('?') ? '&' : '?';
+        url += `${join}admin_token=${encodeURIComponent(token)}`;
+      } else {
+        let payload = {};
+        try {
+          payload = body ? JSON.parse(body) : {};
+        } catch {
+          payload = {};
+        }
+        action = String(payload.action || '');
+        payload.admin_token = token;
+        body = JSON.stringify(payload);
+        headers['Content-Type'] = 'text/plain';
+      }
+      headers['Accept'] = 'application/json';
+      let res;
+      try {
+        res = await fetch(url, { ...options, method, headers, body, mode: 'cors', cache: 'no-store' });
+      } catch (err) {
+        const canFallbackToGet =
+          method !== 'GET' &&
+          ((path === '/admin/keys' && action === 'list') || (path === '/admin/maintenance' && action === 'get'));
+        if (canFallbackToGet) {
+          return api(path, { method: 'GET' });
+        }
+        throw new Error(
+          `Không gọi được Worker (${err.message || err}). URL đang gọi: ${base}. Kiểm tra Worker API URL, mạng, extension chặn workers.dev, CORS/OPTIONS, và deploy lại cloudflare_worker_license.js bản mới.`
+        );
+      }
+      const text = await res.text();
+      let data = {};
+      try {
+        data = JSON.parse(text || '{}');
+      } catch {
+        throw new Error(`Worker trả không phải JSON: HTTP ${res.status} - ${text.slice(0, 120)}`);
+      }
+      if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      return data;
+    }
+
+    function normalizeApiUrl(value) {
+      let url = String(value || '').trim();
+      if (!url) return '';
+      if (!/^https?:\/\//i.test(url)) {
+        url = 'https://' + url;
+      }
+      try {
+        const parsed = new URL(url);
+        parsed.pathname = '';
+        parsed.search = '';
+        parsed.hash = '';
+        url = parsed.toString().replace(/\/+$/, '');
+      } catch {
+        url = url.replace(/\/+$/, '');
+      }
+      $('apiUrl').value = url;
+      return url;
+    }
+
+    async function createKey() {
+      try {
+        const data = await api('/admin/keys', {
+          method: 'POST',
+          body: JSON.stringify({
+            days: Number($('days').value || 30),
+            max_devices: Number($('maxDevices').value || 1),
+            note: $('note').value.trim(),
+          }),
+        });
+        $('createResult').classList.add('key-output');
+        $('createResult').innerHTML =
+          `KEY:<span class="key-full">${escapeHtml(data.key)}</span>` +
+          `Hết hạn: ${escapeHtml(formatDate(data.expires_at))}\nSố máy: ${escapeHtml(data.max_devices)}`;
+        saveFullKey(data.key_preview, data.key);
+        saveCreatedKey({
+          key: data.key,
+          key_preview: data.key_preview,
+          note: $('note').value.trim(),
+          status: 'active',
+          max_devices: data.max_devices,
+          device_count: 0,
+          expires_at: data.expires_at,
+          created_at: new Date().toISOString(),
+        });
+        await loadKeys();
+      } catch (err) {
+        $('createResult').classList.remove('key-output');
+        $('createResult').textContent = 'Lỗi: ' + err.message;
+      }
+    }
+
+    async function loadKeys() {
+      const body = $('keyRows');
+      body.innerHTML = '<tr><td colspan="6">Đang tải...</td></tr>';
+      try {
+        const data = await api('/admin/keys', {
+          method: 'POST',
+          body: JSON.stringify({ action: 'list' }),
+        });
+        const keys = mergeKeys(data.keys || [], savedCreatedKeys());
+        if (!keys.length) {
+          body.innerHTML = '<tr><td colspan="6">Chưa có key.</td></tr>';
+          return;
+        }
+        body.innerHTML = keys.map((item) => {
+          const fullKey = item.key || getSavedFullKey(item.key_preview) || item.key_preview || '';
+          const deviceCount = Number(item.device_count || 0);
+          const maxDevices = Math.max(1, Number(item.max_devices || 1));
+          const percent = Math.min(100, Math.round((deviceCount / maxDevices) * 100));
+          const deviceText = deviceCount === 0 ? `Chưa active (${deviceCount}/${maxDevices})` : `Đã dùng ${deviceCount}/${maxDevices}`;
+          const statusClass = item.status === 'active' ? 'ok' : 'bad';
+          const statusText = item.status === 'active' ? 'Đang hoạt động' : item.status;
+          const keyArg = encodeURIComponent(fullKey);
+          const nextStatus = item.status === 'active' ? 'revoked' : 'active';
+          const lockText = item.status === 'active' ? 'Khóa' : 'Mở';
+          return `
+          <tr>
+            <td><code class="key-cell">${escapeHtml(fullKey)}</code></td>
+            <td>${escapeHtml(item.note || '')}</td>
+            <td><span class="badge ${statusClass}">${escapeHtml(statusText)}</span></td>
+            <td>
+              <div class="device">
+                <strong>${escapeHtml(deviceText)}</strong>
+                <div class="meter" title="${deviceCount}/${maxDevices} máy"><span style="--used:${percent}%"></span></div>
+              </div>
+            </td>
+            <td>${escapeHtml(formatDate(item.expires_at))}</td>
+            <td>
+              <div class="row-actions">
+                <button class="mini secondary" onclick="keyAction('reset','${keyArg}')">Reset key</button>
+                <button class="mini" onclick="keyAction('set_status','${keyArg}','${nextStatus}')">${lockText}</button>
+                <button class="mini danger" onclick="keyAction('delete','${keyArg}')">Xóa</button>
+              </div>
+            </td>
+          </tr>
+        `;
+        }).join('');
+      } catch (err) {
+        body.innerHTML = `<tr><td colspan="6" class="bad">Lỗi: ${escapeHtml(err.message)}</td></tr>`;
+      }
+    }
+
+    async function keyAction(action, encodedKey, status = '') {
+      const key = decodeURIComponent(encodedKey);
+      const label = action === 'reset' ? 'reset số máy của key này' : action === 'delete' ? 'xóa hẳn key này' : (status === 'active' ? 'mở key này' : 'khóa key này');
+      if (!key || !confirm(`Bạn chắc muốn ${label}?`)) return;
+      try {
+        await api('/admin/keys', {
+          method: 'POST',
+          body: JSON.stringify({ action, key, status }),
+        });
+        updateLocalKey(action, key, status);
+        await loadKeys();
+      } catch (err) {
+        alert('Lỗi: ' + err.message);
+      }
+    }
+
+    async function loadMaintenance() {
+      const data = await api('/admin/maintenance', {
+        method: 'POST',
+        body: JSON.stringify({ action: 'get' }),
+      });
+      renderMaintenance(data);
+    }
+
+    async function setMaintenance(enabled) {
+      try {
+        const data = await api('/admin/maintenance', {
+          method: 'POST',
+          body: JSON.stringify({
+            enabled,
+            message: 'Tool đang bảo trì vui lòng liên hệ 0886551556',
+          }),
+        });
+        renderMaintenance(data);
+      } catch (err) {
+        $('maintenanceStatus').textContent = maintenanceErrorText(err);
+      }
+    }
+
+    function renderMaintenance(data) {
+      const box = $('maintenanceStatus');
+      box.classList.toggle('on', Boolean(data.enabled));
+      if (data.enabled) {
+        box.innerHTML = '<strong>SERVER ĐANG BẢO TRÌ</strong>' + escapeHtml(data.message || 'Tool đang bảo trì vui lòng liên hệ 0886551556');
+      } else {
+        box.innerHTML = '<strong>Server đang mở</strong>Tool có thể verify key bình thường.';
+      }
+    }
+
+    function savedKeys() {
+      try {
+        return JSON.parse(localStorage.getItem('license_full_keys') || '{}') || {};
+      } catch {
+        return {};
+      }
+    }
+
+    function saveFullKey(preview, key) {
+      if (!preview || !key) return;
+      const keys = savedKeys();
+      keys[preview] = key;
+      localStorage.setItem('license_full_keys', JSON.stringify(keys));
+    }
+
+    function getSavedFullKey(preview) {
+      return savedKeys()[preview] || '';
+    }
+
+    function savedCreatedKeys() {
+      try {
+        const data = JSON.parse(localStorage.getItem('license_created_keys') || '[]');
+        return Array.isArray(data) ? data : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveCreatedKey(item) {
+      const keys = savedCreatedKeys().filter((existing) => existing.key !== item.key && existing.key_preview !== item.key_preview);
+      keys.unshift(item);
+      localStorage.setItem('license_created_keys', JSON.stringify(keys.slice(0, 1000)));
+    }
+
+    function updateLocalKey(action, key, status) {
+      let keys = savedCreatedKeys();
+      if (action === 'delete') {
+        keys = keys.filter((item) => item.key !== key && item.key_preview !== key);
+      } else {
+        keys = keys.map((item) => {
+          if (item.key !== key && item.key_preview !== key) return item;
+          if (action === 'reset') return { ...item, device_count: 0 };
+          if (action === 'set_status') return { ...item, status };
+          return item;
+        });
+      }
+      localStorage.setItem('license_created_keys', JSON.stringify(keys.slice(0, 1000)));
+    }
+
+    function mergeKeys(serverKeys, localKeys) {
+      const seen = new Set();
+      return [...serverKeys, ...localKeys].filter((item) => {
+        const id = item.key || item.key_preview;
+        if (!id || seen.has(id)) return false;
+        seen.add(id);
+        return true;
+      });
+    }
+
+    function maintenanceErrorText(err) {
+      if (String(err.message || '').toLowerCase().includes('not found')) {
+        return 'Lỗi: Worker trên Cloudflare chưa deploy code mới có /admin/maintenance. Hãy dán lại cloudflare_worker_license.js rồi Deploy.';
+      }
+      return 'Lỗi: ' + err.message;
+    }
+
+    async function revokeKey() {
+      const key = $('revokeKey').value.trim();
+      if (!key || !confirm('Revoke key này?')) return;
+      try {
+        await api('/admin/revoke', {
+          method: 'POST',
+          body: JSON.stringify({ key }),
+        });
+        $('revokeKey').value = '';
+        await loadKeys();
+      } catch (err) {
+        alert('Lỗi: ' + err.message);
+      }
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#039;');
+    }
+
+    function formatDate(value) {
+      if (!value) return 'Không hết hạn';
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return value;
+      return date.toLocaleString('vi-VN', {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+    }
+  </script>
+</body>
+</html>

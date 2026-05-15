@@ -1,0 +1,7 @@
+﻿config.json
+secret.key
+license_keys.db
+*.exe
+*.db
+*.pyc
+__pycache__/
